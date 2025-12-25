@@ -1,0 +1,40 @@
+{
+  "rules": {
+    "users": {
+      ".read": "auth != null && auth.uid == $uid",
+      ".write": "auth != null && auth.uid == $uid",
+      "$uid": {
+        ".validate": "newData.hasChildren(['email', 'displayName', 'aiCredits', 'isPremium', 'createdAt', 'lastLogin'])"
+      }
+    },
+    "projects": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$projectId": {
+        ".read": "auth != null && (resource.data.userId == auth.uid || get(/databases/$(database)/documents/users/$(auth.uid)).data.isPremium == true)",
+        ".write": "auth != null && (resource.data.userId == auth.uid || !resource.exists())",
+        ".validate": "newData.hasChildren(['userId', 'title', 'description', 'techStack', 'complexity', 'status', 'createdAt', 'updatedAt'])"
+      }
+    },
+    "roadmaps": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$roadmapId": {
+        ".read": "auth != null && get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.userId == auth.uid",
+        ".write": "auth != null && get(/databases/$(database)/documents/projects/$(resource.data.projectId)).data.userId == auth.uid",
+        ".validate": "newData.hasChildren(['projectId', 'aiRequestId', 'confidenceScore', 'totalEstimatedDays', 'generatedAt'])"
+      }
+    },
+    "roadmapSteps": {
+      ".read": "auth != null",
+      ".write": "auth != null",
+      "$stepId": {
+        ".validate": "newData.hasChildren(['roadmapId', 'title', 'description', 'position', 'estimatedDays', 'dependencies', 'resources', 'status'])"
+      }
+    },
+    "aiRequests": {
+      ".read": "auth != null && resource.data.userId == auth.uid",
+      ".write": false
+    }
+  }
+}
